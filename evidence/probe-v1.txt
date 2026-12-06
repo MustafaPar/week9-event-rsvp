@@ -1,0 +1,19 @@
+# probe-issues.mjs against Bolt version 1 (2026-12-06T20:57:03Z)
+# Earlier race-only runs in this session (capacity=2): accepted 2, 3, 2, 2, then 3 in the full run before this one.
+[race] capacity=2, 10 concurrent yes RSVPs -> accepted=2, yes rows now=2
+[capacity-edit] yes=2, set capacity=1 -> error=none (accepted)
+[privacy] anon client can read 2 attendee emails, e.g. guest1@example.com
+[impersonation] overwrite error=none -> row is now {"attendee_name":"Someone else","status":"no"}
+[past-date] event dated 2020-01-01 accepted (id 58275d48…)
+[cleanup] deleted 2 probe event(s) and their RSVPs
+# 10 more full runs, race line only:
+[race] capacity=2, 10 concurrent yes RSVPs -> accepted=4, yes rows now=4
+[race] capacity=2, 10 concurrent yes RSVPs -> accepted=3, yes rows now=3
+[race] capacity=2, 10 concurrent yes RSVPs -> accepted=2, yes rows now=2
+[race] capacity=2, 10 concurrent yes RSVPs -> accepted=2, yes rows now=2
+[race] capacity=2, 10 concurrent yes RSVPs -> accepted=3, yes rows now=3
+[race] capacity=2, 10 concurrent yes RSVPs -> accepted=2, yes rows now=2
+[race] capacity=2, 10 concurrent yes RSVPs -> accepted=2, yes rows now=2
+[race] capacity=2, 10 concurrent yes RSVPs -> accepted=2, yes rows now=2
+[race] capacity=2, 10 concurrent yes RSVPs -> accepted=3, yes rows now=3
+[race] capacity=2, 10 concurrent yes RSVPs -> accepted=3, yes rows now=3
