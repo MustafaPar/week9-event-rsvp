@@ -26,3 +26,15 @@ Iteration 2 prompt: see `writeup.md` (Section 1).
 > 3. Attendee privacy and RSVP integrity — attendee emails are no longer readable through the API by anyone (only names, statuses, and timestamps are exposed), and direct writes to RSVPs are blocked entirely. All RSVPs now go through a controlled database function that accepts a new response but refuses to overwrite an existing one, returning "This email has already responded to this event." The event page no longer displays emails — just names.
 >
 > One note: because overwriting is no longer possible, a visitor who already responded can't change their answer from the same email. That's the integrity trade-off you asked for; if you'd ever like people to be able to change their own response, that would need a private "edit link" mechanism rather than the open API.
+
+## Bolt's reply to iteration 3 (Version 3, "Fix capacity floor trigger bug")
+
+> I'll fix the trigger bug in a new migration. Applied database migration. Migration applied. Let me verify the trigger works correctly with a self-rolling-back test. […] Both cases pass.
+>
+> What was wrong — the capacity-floor trigger referenced a column name that doesn't exist on the events table (it belonged to the RSVP table), so every capacity change that lowered the number crashed with that database error instead of running the actual check.
+>
+> What I did — a new migration corrects the trigger to use the event's own identifier, and it now also locks the event row before counting attendees, so lowering capacity can't race with a "yes" RSVP arriving at the same moment.
+>
+> Verified against the database — lowering 5 to 4 with 3 attendees now succeeds; lowering to 2 is rejected with exactly "Capacity too low: 3 people are already attending; capacity can't be lower than 3." […] the type check passes.
+
+After version 3 the Bolt UI showed "9K daily tokens remaining" on the free plan, so the remaining fixes were made by hand.

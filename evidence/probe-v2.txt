@@ -1,0 +1,10 @@
+# probe-v2.mjs against Bolt version 2 (2026-12-06T21:00:51Z)
+[race] capacity=2, 10 concurrent yes RSVPs x10 runs -> yes rows per run: 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+[capacity-edit] yes=3, set capacity=1 -> error=record "new" has no field "event_id"
+[capacity-edit] yes=3, set capacity=4 (valid) -> error=record "new" has no field "event_id"
+[capacity-edit] set capacity=6 (increase) -> error=none (accepted)
+[privacy] select attendee_email -> error: permission denied for table rsvps
+[impersonation] submit_rsvp with an existing email -> This email has already responded to this event.
+[impersonation] direct UPDATE on rsvps -> error: permission denied for table rsvps
+[past-date] event dated 2020-01-01 accepted by the API (id 0e873d1c…)
+[cleanup] deleted 12 probe event(s) and their RSVPs
