@@ -1,4 +1,4 @@
-# Bolt chat log (copied from the bolt.new project page, versions 1 and 2)
+# Bolt chat log (copied from the bolt.new project page, versions 1 to 3)
 
 Iteration 1 prompt: `starter/PROMPT.md` from the course repository, pasted unchanged.
 Iteration 2 prompt: see `writeup.md` (Section 1).
@@ -37,4 +37,4 @@ Iteration 2 prompt: see `writeup.md` (Section 1).
 >
 > Verified against the database — lowering 5 to 4 with 3 attendees now succeeds; lowering to 2 is rejected with exactly "Capacity too low: 3 people are already attending; capacity can't be lower than 3." […] the type check passes.
 
-After version 3 the Bolt UI showed "9K daily tokens remaining" on the free plan, so the remaining fixes were made by hand.
+The remaining fixes were made by hand (see `writeup.md`). After version 3 the free-plan Bolt UI showed "9K daily tokens remaining".

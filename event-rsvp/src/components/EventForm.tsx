@@ -44,7 +44,8 @@ export default function EventForm({ initial, submitLabel, onSubmit, onCancel }: 
     const parsed = new Date(startsAt);
     if (isNaN(parsed.getTime())) return 'That date and time does not look valid.';
     // New events, and edits that change the date, must be in the future.
-    const dateChanged = !initial || parsed.getTime() !== new Date(initial.starts_at).getTime();
+    // Compared as form values, because the input has minute precision.
+    const dateChanged = !initial || startsAt !== toLocalInputValue(new Date(initial.starts_at));
     if (dateChanged && parsed.getTime() <= Date.now()) {
       return 'The event date and time must be in the future.';
     }
