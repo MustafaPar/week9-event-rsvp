@@ -16,6 +16,7 @@ The git history follows the process step by step:
 | `566ebae` | Bolt version 3 (after re-prompt 2), plus version 2 probe results |
 | `c5a8a24` | My hand fixes |
 | `d4b651c` | README |
+| `30dcd55` | Writeup, plus a hand fix to the date-change check (minute precision) |
 
 ## 1. Prompts and iterations
 
