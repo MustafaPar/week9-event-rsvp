@@ -67,7 +67,7 @@ export default function EditEventPage({ eventId, onSaved }: EditEventPageProps) 
         <p className="mt-2 text-stone-600">
           {loadError ? 'We could not load this event. Please try again.' : 'This event may have been deleted.'}
         </p>
-        <a href="/" className="mt-6 inline-block rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800">
+        <a href="#/" className="mt-6 inline-block rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800">
           Back to events
         </a>
       </div>
@@ -76,7 +76,7 @@ export default function EditEventPage({ eventId, onSaved }: EditEventPageProps) 
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
-      <a href={`/events/${event.id}`} className="text-sm font-medium text-teal-700 hover:text-teal-800 transition">
+      <a href={`#/events/${event.id}`} className="text-sm font-medium text-teal-700 hover:text-teal-800 transition">
         ← Back to event
       </a>
       <h1 className="mt-4 text-3xl font-bold tracking-tight text-stone-900">Edit event</h1>

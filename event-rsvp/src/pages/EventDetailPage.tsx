@@ -15,9 +15,15 @@ export default function EventDetail({ eventId, onNavigateHome }: EventDetailProp
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    setError(null);
     const [eventRes, rsvpRes] = await Promise.all([
       supabase.from('events').select('*').eq('id', eventId).maybeSingle(),
-      supabase.from('rsvps').select('*').eq('event_id', eventId).order('created_at', { ascending: false }),
+      // Only the columns visitors may read; attendee_email is not granted to the anon role.
+      supabase
+        .from('rsvps')
+        .select('id, event_id, attendee_name, status, created_at')
+        .eq('event_id', eventId)
+        .order('created_at', { ascending: false }),
     ]);
     if (eventRes.error || rsvpRes.error) {
       setError('We could not load this event. Please refresh the page to try again.');
@@ -62,18 +68,30 @@ export default function EventDetail({ eventId, onNavigateHome }: EventDetailProp
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center">
         <h1 className="text-2xl font-bold text-stone-900">Event not found</h1>
         <p className="mt-2 text-stone-600">This event may have been deleted.</p>
-        <a href="/" className="mt-6 inline-block rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800">
+        <a href="#/" className="mt-6 inline-block rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800">
           Back to events
         </a>
       </div>
     );
   }
 
-  if (!event) return null;
+  if (!event) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center">
+        <p role="alert" className="text-stone-700">
+          {error ?? 'We could not load this event. Please refresh the page to try again.'}
+        </p>
+        <a href="#/" className="mt-6 inline-block rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800">
+          Back to events
+        </a>
+      </div>
+    );
+  }
 
   const yesCount = rsvps.filter((r) => r.status === 'yes').length;
   const noCount = rsvps.length - yesCount;
   const isFull = yesCount >= event.capacity;
+  const hasStarted = new Date(event.starts_at).getTime() <= Date.now();
   const pct = Math.min(100, Math.round((yesCount / event.capacity) * 100));
 
   const formattedDate = new Date(event.starts_at).toLocaleString(undefined, {
@@ -87,7 +105,7 @@ export default function EventDetail({ eventId, onNavigateHome }: EventDetailProp
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-      <a href="/" className="text-sm font-medium text-teal-700 hover:text-teal-800 transition">
+      <a href="#/" className="text-sm font-medium text-teal-700 hover:text-teal-800 transition">
         ← Back to events
       </a>
 
@@ -133,7 +151,7 @@ export default function EventDetail({ eventId, onNavigateHome }: EventDetailProp
 
         <div className="mt-6 flex gap-3 border-t border-stone-200 pt-5">
           <a
-            href={`/events/${event.id}/edit`}
+            href={`#/events/${event.id}/edit`}
             className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100"
           >
             Edit event
@@ -151,11 +169,13 @@ export default function EventDetail({ eventId, onNavigateHome }: EventDetailProp
       <div className="mt-6 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
         <h2 className="text-xl font-semibold text-stone-900">RSVP to this event</h2>
         <p className="mt-1 mb-5 text-sm text-stone-600">
-          {isFull
-            ? 'This event has reached its capacity.'
-            : `Let the organizer know if you are coming. ${event.capacity - yesCount} spot${event.capacity - yesCount === 1 ? '' : 's'} left.`}
+          {hasStarted
+            ? 'This event has already started, so RSVPs are closed.'
+            : isFull
+              ? 'This event has reached its capacity.'
+              : `Let the organizer know if you are coming. ${event.capacity - yesCount} spot${event.capacity - yesCount === 1 ? '' : 's'} left.`}
         </p>
-        <RsvpForm eventId={event.id} full={isFull} onRsvp={() => void load()} />
+        {!hasStarted && <RsvpForm eventId={event.id} full={isFull} onRsvp={() => void load()} />}
       </div>
 
       {rsvps.length > 0 && (

@@ -43,6 +43,11 @@ export default function EventForm({ initial, submitLabel, onSubmit, onCancel }: 
     if (!startsAt) return 'Please pick a date and time.';
     const parsed = new Date(startsAt);
     if (isNaN(parsed.getTime())) return 'That date and time does not look valid.';
+    // New events, and edits that change the date, must be in the future.
+    const dateChanged = !initial || parsed.getTime() !== new Date(initial.starts_at).getTime();
+    if (dateChanged && parsed.getTime() <= Date.now()) {
+      return 'The event date and time must be in the future.';
+    }
     if (!location.trim()) return 'Please enter a location.';
     const capNum = Number(capacity);
     if (!capacity.trim() || isNaN(capNum) || !Number.isInteger(capNum) || capNum < 1) {

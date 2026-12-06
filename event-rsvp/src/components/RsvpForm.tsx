@@ -1,7 +1,6 @@
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import EventForm from '@/components/EventForm';
 
 const inputClass =
   'w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-stone-900 placeholder-stone-400 ' +

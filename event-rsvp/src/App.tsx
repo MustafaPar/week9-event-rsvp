@@ -42,7 +42,7 @@ export default function App() {
       <header className="border-b border-stone-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
           <a
-            href="/"
+            href="#/"
             className="flex items-center gap-2 text-lg font-bold tracking-tight text-stone-900"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-sm font-bold text-white">
@@ -51,7 +51,7 @@ export default function App() {
             RSVP
           </a>
           <a
-            href="/new"
+            href="#/new"
             className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
           >
             Create event
