@@ -43,22 +43,26 @@ export default function RsvpForm({ eventId, full, onRsvp }: RsvpFormProps) {
     }
     setError(null);
     setSubmitting(true);
-    const { error: dbError } = await supabase.from('rsvps').upsert(
-      {
-        event_id: eventId,
-        attendee_name: name.trim(),
-        attendee_email: email.trim().toLowerCase(),
-        status: chosenStatus,
-      },
-      { onConflict: 'event_id,attendee_email' }
-    );
+    const { error: dbError } = await supabase.rpc('submit_rsvp', {
+      p_event_id: eventId,
+      p_attendee_name: name.trim(),
+      p_attendee_email: email.trim().toLowerCase(),
+      p_status: chosenStatus,
+    });
     setSubmitting(false);
     if (dbError) {
-      setError(
-        dbError.message.includes('Event full')
-          ? 'Event full: no more yes RSVPs can be accepted.'
-          : 'Something went wrong saving your RSVP. Please try again.'
-      );
+      const msg = dbError.message ?? '';
+      if (msg.includes('already responded')) {
+        setError('This email has already responded to this event.');
+      } else if (msg.includes('Event full')) {
+        setError('Event full: no more yes RSVPs can be accepted.');
+      } else if (msg.includes('valid email')) {
+        setError('That email address does not look valid.');
+      } else if (msg.includes('Name is required')) {
+        setError('Please enter your name.');
+      } else {
+        setError('Something went wrong saving your RSVP. Please try again.');
+      }
       return;
     }
     setSuccess(

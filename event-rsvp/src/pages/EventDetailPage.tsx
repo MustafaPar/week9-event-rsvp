@@ -169,7 +169,6 @@ export default function EventDetail({ eventId, onNavigateHome }: EventDetailProp
               <li key={rsvp.id} className="flex items-center justify-between py-3">
                 <div>
                   <p className="font-medium text-stone-900">{rsvp.attendee_name}</p>
-                  <p className="text-sm text-stone-500">{rsvp.attendee_email}</p>
                 </div>
                 <span
                   className={

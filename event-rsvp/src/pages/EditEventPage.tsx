@@ -41,6 +41,9 @@ export default function EditEventPage({ eventId, onSaved }: EditEventPageProps) 
   }): Promise<string | null> {
     const { error } = await supabase.from('events').update(values).eq('id', eventId);
     if (error) {
+      const msg = error.message ?? '';
+      const match = msg.match(/(\d+) people are already attending[^.]*\./);
+      if (match) return match[0];
       return 'We could not save your changes. Please try again.';
     }
     onSaved(eventId);
