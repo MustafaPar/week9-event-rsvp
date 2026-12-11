@@ -37,4 +37,4 @@ Iteration 2 prompt: see `writeup.md` (Section 1).
 >
 > Verified against the database — lowering 5 to 4 with 3 attendees now succeeds; lowering to 2 is rejected with exactly "Capacity too low: 3 people are already attending; capacity can't be lower than 3." […] the type check passes.
 
-The remaining fixes were made by hand (see `writeup.md`). After version 3 the free-plan Bolt UI showed "9K daily tokens remaining".
+The remaining fixes were made outside Bolt, by Claude Code (see `writeup.md`). After version 3 the free-plan Bolt UI showed "9K daily tokens remaining".

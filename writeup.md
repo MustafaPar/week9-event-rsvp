@@ -2,6 +2,9 @@
 
 **App:** Event RSVP, generated with [bolt.new](https://bolt.new/), exported to
 [`event-rsvp/`](event-rsvp/) and then evaluated and fixed.
+**Who did what:** I signed in to bolt.new and approved publishing the result. Claude Code operated Bolt
+through my browser, wrote the two re-prompts and the probe scripts, did the testing and the fixes outside
+Bolt, and drafted this writeup. "Fixed outside Bolt" below means a code change made by Claude Code.
 **Run it:** see [`event-rsvp/README.md`](event-rsvp/README.md).
 **Evidence:** [`evidence/`](evidence/) holds the probe output for each version, Bolt's replies and a
 screenshot.
@@ -14,18 +17,18 @@ The git history follows the process step by step:
 | `a3242a2` | Probe script plus its results against version 1 |
 | `7e08a18` | Bolt version 2 (after re-prompt 1) |
 | `566ebae` | Bolt version 3 (after re-prompt 2), plus version 2 probe results |
-| `c5a8a24` | My hand fixes |
+| `c5a8a24` | Fixes made outside Bolt, by Claude Code |
 | `d4b651c` | README |
-| `30dcd55` | Writeup, plus a hand fix to the date-change check (minute precision) |
+| `30dcd55` | Writeup, plus a Claude Code fix to the date-change check (minute precision) |
 
 ## 1. Prompts and iterations
 
-**3 prompts to Bolt in total, producing 3 generated versions of one app**, followed by hand fixes.
+**3 prompts to Bolt in total, producing 3 generated versions of one app**, followed by fixes made outside Bolt.
 
-**Iteration 1, the spec.** I pasted [`starter/PROMPT.md`](https://github.com/scottyUX/Software-engineering-in-the-age-of-ai/blob/main/assignments/09-software-factory-and-the-future/starter/PROMPT.md)
+**Iteration 1, the spec.** Claude Code pasted [`starter/PROMPT.md`](https://github.com/scottyUX/Software-engineering-in-the-age-of-ai/blob/main/assignments/09-software-factory-and-the-future/starter/PROMPT.md)
 unchanged. Bolt produced a React + Vite + TypeScript app on Supabase (its "Bolt Database"), with a
-capacity trigger and an upsert-by-email RSVP. It met the scope on the happy path. I then tested it
-(Section 2) and found real problems.
+capacity trigger and an upsert-by-email RSVP. It met the scope on the happy path. Testing it
+(Section 2) then showed real problems.
 
 **Iteration 2, re-prompt with test evidence.** Sent verbatim:
 
@@ -41,19 +44,19 @@ capacity trigger and an upsert-by-email RSVP. It met the scope on the happy path
 
 Bolt's replies to all three prompts are quoted in [`evidence/bolt-chat.md`](evidence/bolt-chat.md).
 
-## 2. How I evaluated it
+## 2. How it was evaluated
 
-I did not judge the app only by clicking through Bolt's preview. I tested the rules that matter for
-an RSVP system against the real database, using the same public client and anon key the browser
+The app was not judged only by clicking through Bolt's preview. Claude Code tested the rules that matter
+for an RSVP system against the real database, using the same public client and anon key the browser
 uses. Anyone who opens the app has that key, so this is exactly what any visitor could do. Each
 version was probed with a script:
 - [`probe-issues.mjs`](event-rsvp/scripts/probe-issues.mjs) for version 1;
 - [`probe-v2.mjs`](event-rsvp/scripts/probe-v2.mjs) for versions 2 and 3.
 
-Each script creates its own events and deletes them afterwards. I also ran `npm run lint`,
+Each script creates its own events and deletes them afterwards. Claude Code also ran `npm run lint`,
 `npm run typecheck` and `npm run build`, and used the app in a browser (Vite dev server).
 
-| Check | v1 | v2 | v3 | Final (v3 + hand fixes) |
+| Check | v1 | v2 | v3 | Final (v3 + fixes outside Bolt) |
 |---|---|---|---|---|
 | 10 concurrent "yes" at capacity 2 | **overbooked in 5 of 10 runs** (3–4 accepted) | 2 in 10 of 10 runs | 2 in 10 of 10 runs | same as v3 |
 | Lower capacity below the yes count | **accepted** | rejected, but so is every valid decrease | rejected; valid decrease accepted | same as v3 |
@@ -93,7 +96,7 @@ That column exists on `rsvps`, not on `events`. As a result every capacity decre
 `record "new" has no field "event_id"`, including valid ones (5 → 4 with 3 attendees). Bolt said the
 fix was done and that "everything else … works as before." It never ran a decrease.
 
-**Final fix.** I re-prompted with the probe output (iteration 3). Version 3 uses `NEW.id` and also
+**Final fix.** Bolt was re-prompted with the probe output (iteration 3). Version 3 uses `NEW.id` and also
 locks the event row, so a capacity decrease cannot race with a new "yes". The probe now shows that
 5 → 1 is refused with "Capacity too low: 3 people are already attending…", 5 → 4 is accepted, and
 increases are accepted.
@@ -105,7 +108,7 @@ increases are accepted.
   attendee's email through the API;
 - RSVPs were upserted on `(event_id, attendee_email)`.
 
-Knowing someone's email was therefore enough to replace their RSVP. My probe changed a "yes" to
+Knowing someone's email was therefore enough to replace their RSVP. The probe changed a "yes" to
 "no" under a different name.
 
 **Fix.** Version 2 changed three things:
@@ -115,12 +118,12 @@ Knowing someone's email was therefore enough to replace their RSVP. My probe cha
   refuses an email that has already answered.
 
 The probe confirmed all three. **Trade-off:** without sign-in, an attendee can no longer change their
-own answer either. Bolt pointed this out itself. I accept it for this scope, and the README lists it
+own answer either. Bolt pointed this out itself. It is accepted for this scope, and the README lists it
 as a limitation.
 
-### 3.4 Navigation did not work, and v2 made every event page blank: fixed by hand
+### 3.4 Navigation did not work, and v2 made every event page blank: fixed outside Bolt
 
-These two problems only showed up when I used the app in a browser instead of Bolt's preview.
+These two problems only showed up when the app was used in a browser instead of Bolt's preview.
 
 - **Navigation (present in all three Bolt versions).** The router reads `window.location.hash`, but
   every link in the app used a plain path (`href="/new"`, `href="/events/<id>"`). Clicking
@@ -148,7 +151,7 @@ The test event was deleted afterwards.
 nothing else had changed. Both statements were accurate as far as they went, but neither tested the
 page a visitor actually sees.
 
-### 3.5 Past dates were accepted: fixed by hand (UI only)
+### 3.5 Past dates were accepted: fixed outside Bolt (UI only)
 
 **What was wrong.** The form accepted an event dated in the past (for example 2020), and visitors
 could still RSVP to events that had already started.
@@ -161,18 +164,18 @@ could still RSVP to events that had already started.
 
 **Limitation, stated honestly:** this is a UI rule only. The probe still creates a 2020 event
 directly through the API. Enforcing it in the database would mean another Bolt migration, because
-only Bolt can apply migrations to its hosted database and I have no service credentials for it.
-I chose not to spend another iteration on a rule that is a UX gap rather than a safety one.
+only Bolt can apply migrations to its hosted database and no service credentials were available for it.
+Another iteration was not spent on a rule that is a UX gap rather than a safety one.
 
-### 3.6 Lint failed: fixed by hand
+### 3.6 Lint failed: fixed outside Bolt
 
 `npm run lint` failed with 2 errors in all three generated versions:
 - an unused `EventForm` import in `RsvpForm.tsx`;
 - an unused `generalError` state in `NewEventPage.tsx`, which was never set, so its error banner
   could never appear.
 
-Bolt reported "the build and type checks both pass," which was true, but it never ran lint. I
-removed the dead code. **Final state:** lint, typecheck and build all pass.
+Bolt reported "the build and type checks both pass," which was true, but it never ran lint. Claude
+Code removed the dead code. **Final state:** lint, typecheck and build all pass.
 
 ## 4. What I learned
 

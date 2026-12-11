@@ -67,7 +67,7 @@ try {
     .select();
   log(`[impersonation] direct UPDATE on rsvps -> ${direct.error ? 'error: ' + direct.error.message : 'rows changed: ' + direct.data.length}`);
 
-  // 4. Past dates (not part of the Bolt prompt; fixed by hand in the UI).
+  // 4. Past dates (not part of the Bolt prompt; fixed outside Bolt, in the UI).
   const past = await createEvent({ starts_at: '2020-01-01T10:00:00Z', capacity: 5 });
   log(`[past-date] event dated 2020-01-01 accepted by the API (id ${past.id.slice(0, 8)}…)`);
 } finally {
